@@ -1,0 +1,200 @@
+[
+  {
+    "tag_id": 10001,
+    "tag_name": "质量好",
+    "tag_category": "商品质量",
+    "sentiment": "正向",
+    "priority": 10,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10002,
+    "tag_name": "材质不错",
+    "tag_category": "商品质量",
+    "sentiment": "正向",
+    "priority": 8,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10003,
+    "tag_name": "做工精细",
+    "tag_category": "商品质量",
+    "sentiment": "正向",
+    "priority": 7,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10004,
+    "tag_name": "质量差",
+    "tag_category": "商品质量",
+    "sentiment": "负向",
+    "priority": 10,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10005,
+    "tag_name": "有瑕疵",
+    "tag_category": "商品质量",
+    "sentiment": "负向",
+    "priority": 8,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10006,
+    "tag_name": "物流快",
+    "tag_category": "物流体验",
+    "sentiment": "正向",
+    "priority": 9,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10007,
+    "tag_name": "包装完好",
+    "tag_category": "物流体验",
+    "sentiment": "正向",
+    "priority": 6,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10008,
+    "tag_name": "物流慢",
+    "tag_category": "物流体验",
+    "sentiment": "负向",
+    "priority": 9,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10009,
+    "tag_name": "包装破损",
+    "tag_category": "物流体验",
+    "sentiment": "负向",
+    "priority": 7,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10010,
+    "tag_name": "客服态度好",
+    "tag_category": "客服服务",
+    "sentiment": "正向",
+    "priority": 8,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10011,
+    "tag_name": "回复及时",
+    "tag_category": "客服服务",
+    "sentiment": "正向",
+    "priority": 6,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10012,
+    "tag_name": "客服态度差",
+    "tag_category": "客服服务",
+    "sentiment": "负向",
+    "priority": 8,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10013,
+    "tag_name": "性价比高",
+    "tag_category": "性价比",
+    "sentiment": "正向",
+    "priority": 9,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10014,
+    "tag_name": "价格实惠",
+    "tag_category": "性价比",
+    "sentiment": "正向",
+    "priority": 7,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10015,
+    "tag_name": "价格偏贵",
+    "tag_category": "性价比",
+    "sentiment": "负向",
+    "priority": 7,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10016,
+    "tag_name": "尺码合适",
+    "tag_category": "尺码",
+    "sentiment": "正向",
+    "priority": 8,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10017,
+    "tag_name": "尺码偏大",
+    "tag_category": "尺码",
+    "sentiment": "负向",
+    "priority": 7,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10018,
+    "tag_name": "尺码偏小",
+    "tag_category": "尺码",
+    "sentiment": "负向",
+    "priority": 7,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10019,
+    "tag_name": "颜色好看",
+    "tag_category": "其他",
+    "sentiment": "正向",
+    "priority": 5,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10020,
+    "tag_name": "与描述不符",
+    "tag_category": "其他",
+    "sentiment": "负向",
+    "priority": 8,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10021,
+    "tag_name": "手感好",
+    "tag_category": "商品质量",
+    "sentiment": "正向",
+    "priority": 5,
+    "is_auto_generated": 1,
+    "status": 1
+  },
+  {
+    "tag_id": 10022,
+    "tag_name": "一般般",
+    "tag_category": "其他",
+    "sentiment": "中性",
+    "priority": 3,
+    "is_auto_generated": 1,
+    "status": 1
+  }
+]

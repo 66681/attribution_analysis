@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson {序号} — {标题}</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<h1>{标题}</h1>
+<p class="meta">Lesson {序号} · {日期} · 约 X 分钟</p>
+
+<h2>一句话结论</h2>
+
+<blockquote>
+{核心结论，1-2 句话}
+</blockquote>
+
+<!-- 正文内容 -->
+
+
+
+<!-- 小测验 -->
+<div class="quiz" id="q1">
+<div class="q">Q1: {问题}</div>
+<div class="option" data-correct="true">A. {正确答案}</div>
+<div class="option" data-correct="false">B. {干扰项}</div>
+<div class="option" data-correct="false">C. {干扰项}</div>
+<div class="feedback"></div>
+</div>
+
+<hr>
+
+<div class="callout info">
+<strong>📚 推荐阅读</strong>
+<p><a href="#">{推荐资源标题}</a></p>
+</div>
+
+<div class="callout tip">
+<strong>🤔 有问题？</strong>
+<p>直接在对话里追问。</p>
+</div>
+
+<div class="lesson-nav">
+<span><a href="{上一课}.html">← Lesson {上一课序号}</a></span>
+<span><a href="{下一课}.html">Lesson {下一课序号} →</a></span>
+</div>
+
+<script>
+document.querySelectorAll('.quiz .option').forEach(opt => {
+  opt.addEventListener('click', function() {
+    const quiz = this.parentElement;
+    if (quiz.dataset.answered) return;
+    quiz.dataset.answered = 'true';
+
+    const isCorrect = this.dataset.correct === 'true';
+    const feedback = quiz.querySelector('.feedback');
+
+    quiz.querySelectorAll('.option').forEach(o => {
+      o.classList.add(o.dataset.correct === 'true' ? 'correct' : 'wrong');
+    });
+
+    feedback.textContent = isCorrect
+      ? '✅ 正确！'
+      : '❌ 不对，正确答案已标绿。想想为什么？可以问我。';
+  });
+});
+</script>
+
+</body>
+</html>

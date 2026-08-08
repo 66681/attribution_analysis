@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0002 — dbmock 怎么用 Faker & 达到了什么效果</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<h1>dbmock 怎么用 Faker & 达到了什么效果</h1>
+<p class="meta">Lesson 0002 · 2026-08-08 · 约 10 分钟</p>
+
+<h2>一句话结论</h2>
+
+<blockquote>
+dbmock 对 Faker 的使用极度克制——<strong>整个 5 层数仓、10 万订单的 mock 系统，只用 Faker 做了一件事：生成 3 万用户的逼真中文姓名</strong>。其余所有随机化，全部走 <code>random.Random(42)</code> + 自建规则词库。这不是偷懒，而是一个精心权衡的结果：<strong>Faker 负责"像真的"，自定义规则负责"像业务的"</strong>。
+</blockquote>
+
+<h2>dbmock 的数据生成三层架构</h2>
+
+<p>dbmock 不是"一把 Faker 梭哈"，而是分层设计：</p>
+
+<table>
+  <tr><th>层级</th><th>数据来源</th><th>例子</th><th>用 Faker？</th></tr>
+  <tr>
+    <td><strong>Tier 1：冻结种子</strong></td>
+    <td>手写的 JSON 文件</td>
+    <td>店铺、类目、品牌、支付方式、物流公司、地理区域、渠道、评论标签</td>
+    <td>❌ 不用</td>
+  </tr>
+  <tr>
+    <td><strong>Tier 2：规则词库 + random</strong></td>
+    <td>Python 常量池 + <code>rng.choice()</code></td>
+    <td>SPU/SKU 名称、价格、促销规则、订单状态机、行为事件</td>
+    <td>❌ 不用</td>
+  </tr>
+  <tr>
+    <td><strong>Tier 3：Faker</strong></td>
+    <td><code>Faker('zh_CN').name()</code></td>
+    <td>用户昵称（nick_name）</td>
+    <td>✅ 唯一用到的地方</td>
+  </tr>
+</table>
+
+<h2>Faker 的唯一使用点</h2>
+
+<p>在 <a href="file:///C:/Users/Seren/Documents/AI_Project/py_ws/code/28_vb/insight/dbmock/core/generators/batches/batch1_static_dims.py#L442">batch1_static_dims.py:442-446</a>：</p>
+
+<pre><code>def _build_user_names(total_count: int, seed: int) -> list[str]:
+    """使用 Faker 批量生成稳定的中文姓名。"""
+    faker = Faker("zh_CN")
+    faker.seed_instance(seed)                    # ← 固定种子，保证可复现
+    return [faker.name() for _ in range(total_count)]  # 3 万次调用</code></pre>
+
+<p>就这么 4 行。然后这些名字被填入 3 万条用户拉链记录中的 <code>nick_name</code> 字段。</p>
+
+<div class="callout info">
+<strong>🤔 为什么偏偏是姓名？</strong>
+<p>因为中文姓名是唯一一个"靠小词库拼不出来"的字段。你可以用 10 个品牌名 + 20 个产品词 + 5 种型号拼出 1000 个 SKU 名，但你不能用 50 个姓 + 50 个名拼出 3 万个"看起来像真人"的名字——组合会大量重复，且不自然。Faker 的 <code>zh_CN</code> locale 内置了真实的中文姓名分布规律，这是它不可替代的价值。</p>
+</div>
+
+<h2>其余 99% 的数据怎么生成？</h2>
+
+<h3>核心引擎：<code>random.Random(42)</code></h3>
+
+<p>在 <a href="file:///C:/Users/Seren/Documents/AI_Project/py_ws/code/28_vb/insight/dbmock/core/generators/settings.py#L79-L87">settings.py</a> 中，每个批次的 RunContext 都携带一个 seeded random 实例：</p>
+
+<pre><code>@dataclass(slots=True)
+class RunContext:
+    db: DBConfig
+    gen: GenerateConfig
+    engine: Engine
+    rng: random.Random          # ← 全局种子 42，每次运行生成完全一样的数据
+
+    def __post_init__(self):
+        self.engine = create_engine(self.db.db_url)
+        self.rng = random.Random(self.gen.seed)  # seed=42</code></pre>
+
+<h3>规则词库举例</h3>
+
+<p>以商品生成为例（<a href="file:///C:/Users/Seren/Documents/AI_Project/py_ws/code/28_vb/insight/dbmock/core/generators/catalogs/product_generation_rules.py">product_generation_rules.py</a>）：</p>
+
+<pre><code># 手机型号后缀词库
+MODEL_TOKENS_BY_ROOT = {
+    "手机通讯": ["12", "13", "14", "15", "16", "X7", "X9", "Pro", "Pro Max"],
+    "数码电子": ["Mark II", "Mark III", "4K版", "Pro版", "旗舰版"],
+    "家用电器": ["标准款", "智能款", "节能款", "Pro款", "尊享款"],
+    ...
+}
+
+# SPU 命名规则：品牌 + 系列词 + 型号 + 产品词
+# → "华为 Mate 16 Pro 智能手机"</code></pre>
+
+<p>这些词库是<strong>人工设计的领域知识</strong>——Faker 永远不知道手机型号叫 "Pro Max" 还是 "Ultra"，也不知道家电要分"标准款/节能款/智能款"。</p>
+
+<h3>订单状态机</h3>
+
+<p>100,000 个订单不是随机撒的——它们遵循真实电商的状态流转：</p>
+
+<pre><code>下单 ──85%──▶ 支付 ──95%──▶ 发货 ──98%──▶ 签收
+  │            │            │            │
+  └─15% 未付   └─5% 付后退   └─2% 运输丢   └─10% 退款</code></pre>
+
+<p>这种"概率驱动的状态机"是业务逻辑，Faker 做不到。dbmock 用 <code>rng.random()</code> 比较阈值来实现。</p>
+
+<h2>整体效果：这套系统产出了什么？</h2>
+
+<table>
+  <tr><th>批次</th><th>产出</th><th>数据量</th><th>关键技术</th></tr>
+  <tr><td>batch1 静态维度</td><td>用户 + 8 个维表</td><td>3,000 用户（含 SCD Type 2 变更）</td><td>JSON 种子 + <strong>Faker 姓名</strong> + 拉链表</td></tr>
+  <tr><td>batch2 商品维度</td><td>SPU + SKU 拉链表</td><td>500 SPU × 5 SKU = 2,500 商品</td><td>品牌词库 × 类目规则 × 型号词库</td></tr>
+  <tr><td>batch3 营销</td><td>促销活动 + 优惠券</td><td>50 活动 + 100 券</td><td>满减/折扣/秒杀/拼团规则</td></tr>
+  <tr><td>batch4 交易核心</td><td>下单 → 支付 → 发货 → 退款</td><td>10w 订单 + 支付/物流/退款事实</td><td>状态机 + 促销峰模型（618/双11/双12）</td></tr>
+  <tr><td>batch5 行为</td><td>PV + 加购 + 收藏 + 搜索</td><td>~5w 行为事件</td><td>用户行为概率分布</td></tr>
+  <tr><td>batch6 派生汇总</td><td>渠道销售 + 广告效果 + 评价汇总</td><td>聚合事实表</td><td>从明细表聚合计算</td></tr>
+</table>
+
+<h2>为什么不全用 Faker？——设计权衡</h2>
+
+<table>
+  <tr><th>维度</th><th>Faker</th><th>dbmock 自建规则</th></tr>
+  <tr><td>姓名、地址、电话</td><td>✅ 开箱即用，locale 感知</td><td>❌ 需要海量词库才能逼真</td></tr>
+  <tr><td>SPU 命名（手机型号等）</td><td>❌ 不懂行业术语</td><td>✅ 人工词库精准控制</td></tr>
+  <tr><td>订单状态流转</td><td>❌ 不懂业务逻辑</td><td>✅ 概率状态机</td></tr>
+  <tr><td>促销峰（618/双11）</td><td>❌ 没有时间分布概念</td><td>✅ 精确控制日期和倍数</td></tr>
+  <tr><td>可复现性</td><td>⚠️ 需要 seed_instance</td><td>✅ random.Random(42) 全部确定</td></tr>
+  <tr><td>SCD Type 2 拉链</td><td>❌ 完全不相干</td><td>✅ 手动构建 start/end_date</td></tr>
+</table>
+
+<div class="callout tip">
+<strong>💡 核心原则</strong>
+<p>Faker 解决的是<strong>"通用数据的逼真度"</strong>问题——姓名、地址、电话、邮箱……这些全人类都需要的假数据。<br>
+自建规则解决的是<strong>"领域数据的业务正确性"</strong>问题——电商 SKU 怎么命名、订单怎么流转、促销怎么设计。两者不是替代关系，是互补关系。</p>
+</div>
+
+<h2>跟你的学习路径的关系</h2>
+
+<p>看完 dbmock 的设计，你应该意识到：</p>
+<ol>
+  <li><strong>Faker 是工具箱里的一把螺丝刀，不是整个工具箱。</strong>它能完美解决某些问题（姓名、地址），对其他问题（业务规则）完全无能为力。</li>
+  <li><strong>随机种子是生命线。</strong>无论是 <code>Faker.seed_instance()</code> 还是 <code>random.Random(42)</code>，确定性 = 可调试 = 可复现。</li>
+  <li><strong>好的 mock 系统 = Faker（通用逼真）+ 规则词库（行业术语）+ 状态机（业务流程）。</strong>三者缺一不可。</li>
+</ol>
+
+<div class="callout warn">
+<strong>⚠️ 一个容易犯的错误</strong>
+<p>初学者看到 Faker 能生成 <code>name()</code>、<code>address()</code>、<code>company()</code>，就倾向于"每个字段都调 Faker"。这在数据量小的时候没问题，但 10 万订单 × 20 个字段 = 200 万次 Faker 调用，性能会急剧下降。dbmock 的做法——Faker 只用在刀刃上，其余走简单随机——是正确的工程实践。</p>
+</div>
+
+<h2>小测验</h2>
+
+<div class="quiz" id="q1">
+<div class="q">Q1: dbmock 用 Faker 具体做了什么？</div>
+<div class="option" data-correct="true">A. 只生成 3 万用户的中文昵称</div>
+<div class="option" data-correct="false">B. 生成所有维表的基础数据</div>
+<div class="option" data-correct="false">C. 生成 10 万订单的交易流水号</div>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz" id="q2">
+<div class="q">Q2: dbmock 为什么不用 Faker 生成商品名？</div>
+<div class="option" data-correct="true">A. Faker 不懂手机型号、家电规格这些行业术语</div>
+<div class="option" data-correct="false">B. Faker 生成中文的速度太慢无法接受</div>
+<div class="option" data-correct="false">C. Faker 不支持自定义 Provider</div>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz" id="q3">
+<div class="q">Q3: <code>random.Random(42)</code> 在 dbmock 中的作用是什么？</div>
+<div class="option" data-correct="true">A. 保证每次运行生成的随机数据完全一致</div>
+<div class="option" data-correct="false">B. 让数据生成速度比 Faker 快 10 倍</div>
+<div class="option" data-correct="false">C. 作为 Faker 的替代品生成中文姓名</div>
+<div class="feedback"></div>
+</div>
+
+<hr>
+
+<div class="callout info">
+<strong>📚 推荐阅读</strong>
+<p>直接看源码：<a href="file:///C:/Users/Seren/Documents/AI_Project/py_ws/code/28_vb/insight/dbmock/core/generators/batches/batch1_static_dims.py">batch1_static_dims.py</a> — Faker 唯一调用点（第 442 行）</p>
+<p><a href="file:///C:/Users/Seren/Documents/AI_Project/py_ws/code/28_vb/insight/dbmock/core/generators/settings.py">settings.py</a> — RunContext 和随机种子设计</p>
+<p><a href="file:///C:/Users/Seren/Documents/AI_Project/py_ws/code/28_vb/insight/dbmock/core/generators/main.py">main.py</a> — 6 批次调度总览</p>
+</div>
+
+<div class="callout tip">
+<strong>🤔 有问题？</strong>
+<p>直接在对话里问。比如："能展开讲订单状态机怎么实现的吗？""Faker 除了 name() 还有哪些方法值得用？""如果要给 dbmock 加一个 Faker 字段，加什么合适？"</p>
+</div>
+
+<div class="lesson-nav">
+<span><a href="0001-faker-hello-world.html">← Lesson 0001</a></span>
+<span><a href="0003-faker-providers-deep-dive.html">Lesson 0003 →</a></span>
+</div>
+
+<script>
+document.querySelectorAll('.quiz .option').forEach(opt => {
+  opt.addEventListener('click', function() {
+    const quiz = this.parentElement;
+    if (quiz.dataset.answered) return;
+    quiz.dataset.answered = 'true';
+
+    const isCorrect = this.dataset.correct === 'true';
+    const feedback = quiz.querySelector('.feedback');
+
+    quiz.querySelectorAll('.option').forEach(o => {
+      o.classList.add(o.dataset.correct === 'true' ? 'correct' : 'wrong');
+    });
+
+    feedback.textContent = isCorrect
+      ? '✅ 正确！'
+      : '❌ 不对，正确答案已标绿。想想为什么？可以问我。';
+  });
+});
+</script>
+
+</body>
+</html>

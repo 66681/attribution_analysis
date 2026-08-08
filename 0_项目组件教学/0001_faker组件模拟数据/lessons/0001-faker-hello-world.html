@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0001 — Faker 是什么 & 第一个数据</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<h1>Faker 是什么 & 生成第一条模拟数据</h1>
+<p class="meta">Lesson 0001 · 2026-08-08 · 约 8 分钟</p>
+
+<h2>一句话结论</h2>
+
+<blockquote>
+Faker 是一个<strong>按"语义类别"生成逼真假数据</strong>的 Python 库——你说"给我一个人名"，它不会返回随机字符串，而是返回一个像真名的字符串。它解决的核心问题是：<strong>测试数据要像真的，但不能是真的</strong>。
+</blockquote>
+
+<h2>Faker 到底解决了什么问题？</h2>
+
+<p>你已经用过 <code>random</code>。如果让你用 <code>random</code> 生成 100 条"看起来像真用户"的数据，你需要：</p>
+
+<ol>
+  <li>准备中文字库 → 随机拼出 2-3 字的人名</li>
+  <li>准备 100+ 个姓氏池、200+ 个名字用字池</li>
+  <li>拼手机号：必须 <code>1[3-9]\d{9}</code>，还得避开不存在的号段</li>
+  <li>拼邮箱：名.姓@常见域名</li>
+  <li>拼地址：省-市-区-街，层级要对</li>
+</ol>
+
+<p>这还只是"用户"一个实体。如果要生成商品、订单、优惠券……每类实体都要搭一套规则。</p>
+
+<p>Faker 把这些"规则"封装成了 <strong>Provider</strong>——一个 Provider 负责一类数据。你不需要知道中文姓名的分布规律，只需要调 <code>fake.name()</code>。</p>
+
+<table>
+  <tr><th>需求</th><th>用 random 自己做</th><th>用 Faker</th></tr>
+  <tr><td>中文姓名</td><td>维护姓氏池 + 名字用字池 + 组合逻辑</td><td><code>fake.name()</code></td></tr>
+  <tr><td>手机号</td><td>写正则 + 校验号段合法性</td><td><code>fake.phone_number()</code></td></tr>
+  <tr><td>地址</td><td>省市区街道四级数据 + 组合</td><td><code>fake.address()</code></td></tr>
+  <tr><td>公司名</td><td>行业词库 + 后缀（有限公司/股份…）</td><td><code>fake.company()</code></td></tr>
+  <tr><td>日期（合理分布）</td><td>自己控制分布逻辑</td><td><code>fake.date_between()</code></td></tr>
+</table>
+
+<div class="callout tip">
+<strong>💡 一句话记住 Faker 的价值</strong>
+<p><code>random</code> 给你"随机值"，Faker 给你"随机但语义正确的值"。前者需要你定义规则，后者内置了规则。</p>
+</div>
+
+<h2>5 行代码跑起来</h2>
+
+<pre><code># 安装：pip install faker
+from faker import Faker
+
+fake = Faker('zh_CN')        # 中文 locale，省略则是 en_US
+
+print(fake.name())            # 张敏
+print(fake.phone_number())    # 13812345678
+print(fake.email())           # xlei@example.com
+print(fake.address())         # 上海市浦东新区新城街79号
+print(fake.company())         # 中建创业信息有限公司</code></pre>
+
+<p>注意 <code>Faker('zh_CN')</code>——<code>zh_CN</code> 是 <strong>locale（区域）</strong>。它决定了名字是中文还是英文、地址是中国格式还是美国格式、手机号是 11 位还是 10 位。这是 Faker 最重要的初始化参数。</p>
+
+<h2>Faker 的核心概念：Provider</h2>
+
+<p>上面 <code>fake.name()</code>、<code>fake.phone_number()</code> 这些方法来自不同的 Provider。Faker 内置了几十个 Provider，每个负责一类数据：</p>
+
+<table>
+  <tr><th>Provider</th><th>典型方法</th><th>生成什么</th></tr>
+  <tr><td><code>faker.providers.person</code></td><td><code>name()</code>, <code>first_name()</code>, <code>last_name()</code></td><td>人名</td></tr>
+  <tr><td><code>faker.providers.address</code></td><td><code>address()</code>, <code>city()</code>, <code>postcode()</code></td><td>地址</td></tr>
+  <tr><td><code>faker.providers.phone_number</code></td><td><code>phone_number()</code></td><td>电话号码</td></tr>
+  <tr><td><code>faker.providers.internet</code></td><td><code>email()</code>, <code>url()</code>, <code>user_name()</code></td><td>网络信息</td></tr>
+  <tr><td><code>faker.providers.company</code></td><td><code>company()</code>, <code>bs()</code></td><td>公司信息</td></tr>
+  <tr><td><code>faker.providers.date_time</code></td><td><code>date_between()</code>, <code>date_time_this_year()</code></td><td>日期时间</td></tr>
+  <tr><td><code>faker.providers.lorem</code></td><td><code>text()</code>, <code>sentence()</code></td><td>占位文本</td></tr>
+  <tr><td><code>faker.providers.python</code></td><td><code>pyint()</code>, <code>pyfloat()</code>, <code>pystr()</code></td><td>Python 基础类型</td></tr>
+</table>
+
+<p>不需要刻意记——需要时查<a href="https://faker.readthedocs.io/en/stable/providers.html">官方 Provider 列表</a>，或者问 Agent。</p>
+
+<div class="callout info">
+<strong>🔗 跟 dbmock 的关系</strong>
+<p>dbmock 项目的 5 层模型（维度 → 商品 → 营销 → 交易 → 行为），每一层都在生成模拟数据。你可以理解为：<strong>dbmock = 电商领域的"超级 Provider"</strong>，它在 Faker 基础能力之上，叠加了业务规则（如订单状态机、促销峰模型、SCD Type 2 拉链表）。后面课程会逐步拆解。</p>
+</div>
+
+<h2>小测验</h2>
+
+<div class="quiz" id="q1">
+<div class="q">Q1: 以下哪项是 Faker 的核心价值？</div>
+<div class="option" data-correct="true">A. 用内置语义规则生成逼真的假数据</div>
+<div class="option" data-correct="false">B. 提供比 random 更快的随机数算法</div>
+<div class="option" data-correct="false">C. 连接真实数据库并脱敏导出</div>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz" id="q2">
+<div class="q">Q2: 用 <code>Faker('zh_CN')</code> 而非 <code>Faker()</code> 初始化，主要影响什么？</div>
+<div class="option" data-correct="true">A. 生成数据的区域格式（名字、地址、电话）</div>
+<div class="option" data-correct="false">B. 随机种子的生成策略</div>
+<div class="option" data-correct="false">C. Faker 实例的性能和缓存行为</div>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz" id="q3">
+<div class="q">Q3: 以下哪个不是 Faker 内置的能力？</div>
+<div class="option" data-correct="true">A. 直接连接 MySQL 数据库并插入假数据</div>
+<div class="option" data-correct="false">B. 生成符合中国手机号格式的号码</div>
+<div class="option" data-correct="false">C. 生成指定区间内的随机日期</div>
+<div class="feedback"></div>
+</div>
+
+<hr>
+
+<div class="callout info">
+<strong>📚 推荐阅读</strong>
+<p><a href="https://faker.readthedocs.io/en/stable/">Faker 官方文档</a> — 首页的 Quick Start 和 Standard Providers 列表是第一课的绝佳补充。</p>
+<p><a href="https://qaskills.sh/blog/faker-test-data-generation-guide-2026">Faker Test Data Generation Guide (2026)</a> — 覆盖 seeding、locale、uniqueness 等最佳实践。</p>
+</div>
+
+<div class="callout tip">
+<strong>🤔 有问题？</strong>
+<p>直接在对话里问。比如："Faker 支持生成身份证号吗？""locale 可以用多个吗？"</p>
+</div>
+
+<div class="lesson-nav">
+<span></span>
+<span><a href="0002-dbmock-faker-architecture.html">Lesson 0002 →</a></span>
+</div>
+
+<script>
+document.querySelectorAll('.quiz .option').forEach(opt => {
+  opt.addEventListener('click', function() {
+    const quiz = this.parentElement;
+    if (quiz.dataset.answered) return;
+    quiz.dataset.answered = 'true';
+
+    const isCorrect = this.dataset.correct === 'true';
+    const feedback = quiz.querySelector('.feedback');
+
+    quiz.querySelectorAll('.option').forEach(o => {
+      o.classList.add(o.dataset.correct === 'true' ? 'correct' : 'wrong');
+    });
+
+    feedback.textContent = isCorrect
+      ? '✅ 正确！'
+      : '❌ 不对，正确答案已标绿。想想为什么？可以问我。';
+  });
+});
+</script>
+
+</body>
+</html>

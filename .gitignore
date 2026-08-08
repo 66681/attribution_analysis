@@ -1,0 +1,45 @@
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[co]
+*.egg-info/
+dist/
+build/
+wheels/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment (keep .env.example)
+.env
+!.env.example
+
+# Logs
+logs/
+*.jsonl
+
+# Node
+node_modules/
+fd/dist/
+
+# Docker
+docker/embedding
+
+# Tests
+.pytest_cache
+
+# SQLite
+*.db
+
+# Workspace
+.deepagents/workspaces/

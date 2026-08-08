@@ -1,0 +1,208 @@
+【任务目标】
+请根据项目介绍文档，在指定的 dbmock 目录下生成用于“市场表现分析”和“库存异常分析”的测试数据 SQL。
+
+【上下文参考】
+1. 项目介绍文档：C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\改造目标\1_项目介绍.md
+2. 目标 SQL 生成目录：C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\dbmock\sql
+
+【具体要求】
+- 请先阅读 `1_项目介绍.md`，理解业务背景和数据表结构。
+- 针对“市场表现分析”和“库存异常分析”这两个主题，生成相应的 Mock 数据 SQL 脚本。
+- 数据需包含正常场景以及能体现“异常”特征的边界数据，以便后续测试分析逻辑。
+- 将生成的 SQL 文件保存到上述指定的 `dbmock\sql` 目录中。
+
+【任务目标】
+下一个任务目标向
+C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\data-agent\conf\meta_config.yaml
+这个配置文件中加入 新增的表以及指标信息
+
+【任务目标】
+最后的目标，检查C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\insight-agent
+里面的整体流程的提示词是否和新任务适配
+并检查
+C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\start-all.bat
+这个起动脚本对新数据是否管用
+
+
+给我几个测试问题
+
+---
+
+## 市场表现分析 — 测试问题
+
+### 正常分析
+1. 帮我看看最近一个月各渠道的投放ROI排名，哪个渠道性价比最高？
+2. 618数码专场和年货食品节的投放效率对比，哪个活动做得更好？
+3. 双11大促期间的GMV日趋势是什么样的？峰值在哪天？
+4. 抖音和百度SEM在近3个月的转化率趋势对比？
+5. 服饰类目在最近一周的销售情况如何？
+
+### 异常识别
+6. 最近有哪些渠道的ROI出现了明显下降？帮我找出原因。
+7. 有没有渠道的点击率很高但转化率异常低？可能是刷量吗？
+8. 双11之后GMV断崖式下跌了多少？属于正常的节后回落还是异常？
+9. 哪些渠道的CPM突然飙升了？涨幅最大的渠道是谁？
+10. 近3个月退款率最高的渠道是哪几个？哪些类目退款率异常？
+11. 快手渠道关闭前后的投放数据对比，关闭决策是否正确？
+12. 2026年7月21号那天全店GMV为什么突然降到180万？帮我做归因分析。
+13. 帮我做一个渠道健康度评估：找出一级预警（ROI<1）、二级预警（CTR>5%但CVR<1%）、三级预警（CPM环比涨幅>50%）的渠道。
+14. 小程序渠道的退款率为什么比APP高那么多？
+
+### 多维度交叉
+15. 帮我做一份完整的渠道投放复盘报告，包含：各渠道ROI对比、费用效率分析、异常渠道识别、优化建议。
+
+---
+
+## 库存异常分析 — 测试问题
+
+### 正常分析
+16. 当前各仓库的库存健康状况怎么样？哪些SKU周转正常？
+17. 帮我查一下手机通讯类目在各仓库的库存分布。
+18. 最近一周入库和出库的总量对比，库存水位是上升还是下降？
+
+### 异常识别
+19. 哪些SKU的可用库存低于预警线了？帮我列出即将断货的商品。
+20. 有没有呆滞库存？90天以上没动销的SKU有哪些？
+21. 有没有库存积压严重的商品？可售天数超过90天的SKU有哪些？
+22. 母婴类目最近退货量很大，是什么原因导致的退货积压？
+23. 有哪些入库单出现了质检不合格？哪家供应商来料不良率最高？
+24. 华北冷链仓的服饰SKU为什么会断货？入库延迟了多少天？
+25. 帮我找出"库存告急但入库又延迟了"的SKU，需要催供应商。
+26. 数码电子类目库存金额占了总库存的多少？是否存在库存资金浪费？
+27. 哪些SKU的销量环比下降超过50%？跟库存积压有没有关系？
+28. 盘点发现哪些SKU存在账实不符（盘盈/盘亏）？
+
+### 多维度交叉
+29. 帮我做一份库存健康度诊断报告：覆盖低库存预警、高库存预警、呆滞库存、退货积压、入库延迟五个维度。
+30. 对比华东中心仓和华南前置仓的库存周转效率，哪个仓运营得更好？
+
+我一会删了容器重来
+没关系，你从建表的核心修复， MySQL warehouse 库里只有 24 张
+他是在哪里创建的原来24张，加进去
+
+灌种子数据 + mock 数据 —— 3 个 SQL 文件连到 warehouse 库执行
+重建元数据索引 —— uv run -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
+
+
+
+【核心目标】
+根据：C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\改造目标\1_项目介绍.md
+这个项目中我选择的两个场景
+1.评论反馈分析
+2.市场表现分析
+帮我生成一下对应的数据，加入到
+C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\dbmock\sql\warehouse.sql
+最后面
+
+
+【核心目标】
+对于新增的warehouse.sql后面新加的数据表和字段
+以及你根据
+C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\改造目标\1_项目介绍.md
+分析一下需要增加的指标
+
+向C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\data-agent\conf\meta_config.yaml
+中加入描述
+
+
+【核心目标】
+根据：C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\改造目标\1_项目介绍.md
+这个项目中我选择的两个场景
+1.评论反馈分析
+2.市场表现分析
+帮我生成一下测试用例，不需要保存为文件
+
+以下是两个场景的测试用例，按复杂度递增排列：
+
+场景一：评论反馈分析
+基础查询
+#	测试用例	预期涉及表	验证点
+1	"最近一周好评率是多少？"	dwd_fact_service_comment_detail_di	好评率计算（4-5星占比）、时间筛选
+2	"哪个店铺的差评最多？"	dwd_fact_service_comment_detail_di + dwd_dim_shop_info_df	维度聚合、关联店铺名
+3	"用户对物流的评分怎么样？"	dwd_fact_service_comment_detail_di	logistics_score 平均值、分布
+4	"最近30天有多少条带图的评价？"	dwd_fact_service_comment_detail_di	is_with_image 筛选 + 计数
+多维拆解
+#	测试用例	预期涉及表	验证点
+5	"按类目拆解一下好评率，只看有评价超过100条的类目"	comment + dwd_dim_category_info_df	JOIN 类目维表、HAVING 过滤
+6	"对比一下自营店和第三方店的评分差异，按月度展示"	comment + dwd_dim_shop_info_df	is_self_operated 分组、时间序列
+7	"哪个品牌的差评率最高？列出 TOP 10"	comment + dwd_dim_brand_info_df	差评率 = 1-2星数/总数，排序取 TOP
+8	"分析一下不同价格段的商品评分有没有差异"	comment + dwd_dim_sku_info_df	sale_price 分桶后与 comment_level 交叉
+归因分析
+#	测试用例	预期涉及表	验证点
+9	"最近评分下降明显，帮我找找是哪些商品导致的？"	comment + dwd_dim_spu_info_df	同比/环比下降，定位劣化 TOP 商品
+10	"退货率高的商品，评分是不是也低？"	comment + dwd_fact_trade_refund_detail_di	跨表关联，退款率 vs 评分的相关性
+11	"用户差评里提到最多的问题是什么？"	comment + dwd_fact_service_comment_tag_di + dwd_dim_comment_tag_df	标签聚合、负向标签排序
+12	"哪个地区的用户对服务评分最不满意？"	comment + dwd_dim_geo_region_df	地理维度下钻、service_score 对比
+13	"追评用户的好评率比首次评价高还是低？"	dwd_fact_service_comment_detail_di	is_append_comment 分组对比
+综合报告
+#	测试用例	预期涉及表	验证点
+14	"生成一份本月评论质量分析报告，包含好评率、TOP 问题标签、需关注商品列表"	全部评论相关表	多表联查、结构化结果输出
+场景二：市场表现分析
+基础查询
+#	测试用例	预期涉及表	验证点
+15	"上个月 GMV 是多少？"	dwd_fact_trade_order_detail_di	payable_amount 汇总、时间筛选
+16	"各渠道的销售额排名是怎样的？"	dwd_fact_mkt_sales_summary_di + dwd_dim_channel_info_df	按渠道聚合 GMV、排序
+17	"哪个投放计划的 ROI 最高？"	dwd_fact_mkt_ad_performance_di + dwd_dim_ad_campaign_df	roi = GMV/cost，排序取 TOP
+18	"最近一周花了多少钱在投放上？带来了多少成交？"	dwd_fact_mkt_ad_performance_di	cost_amount + gmv 汇总
+多维拆解
+#	测试用例	预期涉及表	验证点
+19	"按渠道和商品类目交叉分析 GMV，看看哪个渠道卖什么品类最赚钱"	sales_summary + channel + category	三维交叉聚合
+20	"对比一下信息流和搜索渠道的 CPA，哪个更划算？"	ad_performance + dwd_dim_channel_info_df	channel_type 分组 CPA 对比
+21	"618 期间各渠道的 GMV 和退款率表现如何？"	sales_summary + channel	时间筛选 + refund_rate
+22	"哪个投放类型的转化率最高？CPC 趋势如何？"	ad_performance + dwd_dim_ad_campaign_df	campaign_type 分组、conversion_rate + cpc
+归因分析
+#	测试用例	预期涉及表	验证点
+23	"这个月 GMV 下降了 10%，是哪个渠道掉得最厉害？"	sales_summary + channel	环比对比、定位下降渠道
+24	"投放花费增加了 20% 但订单没涨，是哪个计划效率变差了？"	ad_performance + campaign	花费同比 vs 订单同比，定位劣化计划
+25	"新用户和老用户的客单价有差异吗？分别来自哪些渠道？"	sales_summary + dwd_fact_trade_order_detail_di + dwd_dim_user_info_df	is_first_order 分组 + new_user_cnt
+26	"某个 SPU 销量暴增，是投放拉动的还是自然流量？能不能拆分出来？"	sales_summary + ad_performance + order	投放归因 vs 自然成交拆分
+综合报告
+#	测试用例	预期涉及表	验证点
+27	"生成一份 Q2 市场表现分析报告，包含各渠道 GMV、ROI、退款率趋势和新品表现"	全部市场相关表	多维度综合报告
+跨场景关联
+#	测试用例	预期涉及表	验证点
+28	"差评率高的商品，是不是退货退款率也高？有没有渠道投放还在推这些商品？"	comment + refund + ad_performance	三场景跨表关联归因
+29	"某个渠道来的用户，评价分数是不是更低？"	sales_summary + comment	渠道 → 用户 → 评价链路分析
+测试用例设计思路：
+
+L1 基础查询（8 个）：验证单表聚合、筛选、排序能力
+L2 多维拆解（8 个）：验证多表 JOIN、分组聚合、时间序列
+L3 归因分析（10 个）：验证同比/环比、相关性、下钻定位根因
+L4 综合报告（2 个）：验证多表联查 + 结构化输出
+L5 跨场景（2 个）：验证跨域数据关联能力
+共 29 个测试用例，覆盖了两个场景的所有核心分析路径。需要我挑其中几个写成具体的演示链路脚本吗？
+
+
+【核心目标】
+这个项目中
+我通过：
+cd .\dbmock\
+uv run core/init_db.py
+uv run -m core.generators.main来构造数据
+
+我构造数据发现：
+C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\dbmock\sql\warehouse.sql
+这个最后我加入了几个维度表
+但dbmock并没有加数据进去
+
+帮我再C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\dbmock\core\generators下面写一个清空数据的脚本，恢复到执行uv run core/init_db.py之后
+
+
+
+【核心目标】
+针对我新增数据库的内容以及1.评论反馈分析2.市场表现分析两个场景
+在：
+C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\针对新增数据提问
+文件夹下产生提问.md
+
+【项目背景】
+我后续为了提升data-nl2sql的质量，需要进行nl2sql的微调。
+目标在：
+微调数据集构建\vibecoding与微调项目实战.md下面
+[核心目标]
+要根据data-agent中查询部分
+C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\data-agent\prompts\generate_sql.prompt
+这个提示词提升查询质量
+
+【任务与输出】
+核心任务就是帮我制定一下计划并且寻找开源数据集训练这个任务。

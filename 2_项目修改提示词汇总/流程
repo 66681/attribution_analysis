@@ -1,0 +1,48 @@
+C:\Users\Seren\Documents\AI_Project\py_ws\code\27_attribution_analysis\insight\insight-agent> docker compose up -d
+C:\Users\Seren\Documents\AI_Project\py_ws\code\27_attribution_analysis\insight\data-agent>docker compose -f docker/compose.yml up -d
+C:\Users\Seren\Documents\AI_Project\py_ws\code\27_attribution_analysis\insight\dbmock> uv run core/init_db.py  
+C:\Users\Seren\Documents\AI_Project\py_ws\code\27_attribution_analysis\insight\dbmock> uv run -m core.generators.main
+PS C:\Users\Seren\Documents\AI_Project\py_ws\code\27_attribution_analysis\insight\data-agent> uv run -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
+
+
+客户端初始执行命令地址：C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight
+
+第一步启动docker
+新建客户端1
+cd .\data-agent
+docker compose -f docker/compose.yml up -d
+新开客户端2
+cd .\insight-agent\docker\
+docker compose up -d
+
+第二步构造数据
+注意这里稍等一会等docker启动了然后在加入数据
+新开客户端3
+cd .\dbmock\
+uv run core/init_db.py
+第一次时间有点长，加一下判断，如果有数据了，就别加了
+uv run -m core.generators.main
+
+新增建立索引（这步也是只需要做一次即可，第二次启动跳过）
+刚想起来dataagent模块要建立索引
+返回客户端1
+uv run -m app.scripts.init_db
+uv run -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml（时间很长）
+
+第三步启动客户端
+1.启动认证客户端
+新建客户端4
+cd .\auth\
+uv run -m app.main
+
+
+2.启动归因模块
+返回客户端2
+cd ..
+返回地址：C:\Users\Seren\Documents\AI_Project\py_ws\code\28_vb\insight\insight-agent
+uv run app/init_db.py 
+uv run -m app.main 
+
+3.启动nl2sql模块
+返回客户端1
+uv run main.py

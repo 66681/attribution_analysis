@@ -1,0 +1,122 @@
+[
+  {
+    "channel_id": 20001,
+    "channel_code": "BAIDU_SEARCH",
+    "channel_name": "百度搜索",
+    "channel_type": "搜索",
+    "channel_platform": "百度",
+    "channel_cost_model": "CPC",
+    "channel_owner": "张三",
+    "status": 1
+  },
+  {
+    "channel_id": 20002,
+    "channel_code": "BAIDU_FEED",
+    "channel_name": "百度信息流",
+    "channel_type": "信息流",
+    "channel_platform": "百度",
+    "channel_cost_model": "OCPM",
+    "channel_owner": "张三",
+    "status": 1
+  },
+  {
+    "channel_id": 20003,
+    "channel_code": "DOUYIN_FEED",
+    "channel_name": "抖音信息流",
+    "channel_type": "短视频",
+    "channel_platform": "抖音",
+    "channel_cost_model": "OCPM",
+    "channel_owner": "李四",
+    "status": 1
+  },
+  {
+    "channel_id": 20004,
+    "channel_code": "DOUYIN_LIVE",
+    "channel_name": "抖音直播",
+    "channel_type": "短视频",
+    "channel_platform": "抖音",
+    "channel_cost_model": "CPM",
+    "channel_owner": "李四",
+    "status": 1
+  },
+  {
+    "channel_id": 20005,
+    "channel_code": "WECHAT_MOMENTS",
+    "channel_name": "微信朋友圈",
+    "channel_type": "社交",
+    "channel_platform": "微信",
+    "channel_cost_model": "CPM",
+    "channel_owner": "王五",
+    "status": 1
+  },
+  {
+    "channel_id": 20006,
+    "channel_code": "WECHAT_MINI",
+    "channel_name": "微信小程序",
+    "channel_type": "社交",
+    "channel_platform": "微信",
+    "channel_cost_model": "CPC",
+    "channel_owner": "王五",
+    "status": 1
+  },
+  {
+    "channel_id": 20007,
+    "channel_code": "KUAISHOU_FEED",
+    "channel_name": "快手信息流",
+    "channel_type": "短视频",
+    "channel_platform": "快手",
+    "channel_cost_model": "OCPM",
+    "channel_owner": "赵六",
+    "status": 1
+  },
+  {
+    "channel_id": 20008,
+    "channel_code": "XIAOHONGSHU",
+    "channel_name": "小红书种草",
+    "channel_type": "社交",
+    "channel_platform": "小红书",
+    "channel_cost_model": "CPM",
+    "channel_owner": "赵六",
+    "status": 1
+  },
+  {
+    "channel_id": 20009,
+    "channel_code": "GOOGLE_SEARCH",
+    "channel_name": "Google搜索",
+    "channel_type": "搜索",
+    "channel_platform": "Google",
+    "channel_cost_model": "CPC",
+    "channel_owner": "孙七",
+    "status": 1
+  },
+  {
+    "channel_id": 20010,
+    "channel_code": "FACEBOOK_FEED",
+    "channel_name": "Facebook信息流",
+    "channel_type": "信息流",
+    "channel_platform": "Facebook",
+    "channel_cost_model": "CPM",
+    "channel_owner": "孙七",
+    "status": 1
+  },
+  {
+    "channel_id": 20011,
+    "channel_code": "SEO_ORGANIC",
+    "channel_name": "SEO自然流量",
+    "channel_type": "SEO",
+    "channel_platform": "搜索引擎",
+    "channel_cost_model": null,
+    "channel_owner": "张三",
+    "status": 1
+  },
+  {
+    "channel_id": 20012,
+    "channel_code": "EDM_EMAIL",
+    "channel_name": "EDM邮件营销",
+    "channel_type": "EDM",
+    "channel_platform": "邮件",
+    "channel_cost_model": "CPM",
+    "channel_owner": "周八",
+    "status": 1
+  }
+]
